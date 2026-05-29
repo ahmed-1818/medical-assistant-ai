@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical AI Assistant - Patient Intake</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            display: flex;
+            height: 90vh;
+            max-height: 800px;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: #f8f9fa;
+            border-right: 1px solid #e0e0e0;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .sidebar h3 {
+            font-size: 14px;
+            color: #667eea;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .service-button {
+            width: 100%;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            color: #667eea;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+
+        .service-button:hover {
+            background: #667eea;
+            color: white;
+            transform: translateX(5px);
+        }
+
+        .service-button.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .divider {
+            height: 1px;
+            background: #e0e0e0;
+            margin: 20px 0;
+        }
+
+        .quick-actions {
+            padding: 15px;
+            background: #e8f4f8;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .quick-actions p {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .action-button {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 8px;
+            background: #17a2b8;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .action-button:hover {
+            background: #138496;
+            transform: scale(1.02);
+        }
+
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: white;
+        }
+
+        .chat-header {
+            background: white;
+            padding: 15px 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .chat-header h2 {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 3px;
+        }
+
+        .chat-header p {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+
+        .message-group {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .message-group.user {
+            justify-content: flex-end;
+        }
+
+        .message {
+            max-width: 70%;
+            padding: 12px 15px;
+            border-radius: 15px;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .message.ai {
+            background: #e8f4f8;
+            color: #333;
+            border-bottom-left-radius: 3px;
+        }
+
+        .message.user {
+            background: #667eea;
+            color: white;
+            border-bottom-right-radius: 3px;
+        }
+
+        .message-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .ai-avatar {
+            background: #667eea;
+            color: white;
+        }
+
+        .user-avatar {
+            background: #764ba2;
+            color: white;
+        }
+
+        .emergency-alert {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 12px 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            color: #856404;
+            font-size: 13px;
+        }
+
+        .input-area {
+            padding: 20px;
+            background: white;
+            border-top: 2px solid #e0e0e0;
+            display: flex;
+            gap: 10px;
+        }
+
+        .input-wrapper {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .input-wrapper input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.3s ease;
+        }
+
+        .input-wrapper input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .input-wrapper input::placeholder {
+            color: #999;
+        }
+
+        .send-btn {
+            padding: 12px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .send-btn:hover {
+            background: #764ba2;
+            transform: scale(1.05);
+        }
+
+        .send-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: scale(1);
+        }
+
+        .call-agent-btn {
+            padding: 12px 18px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .call-agent-btn:hover {
+            background: #c82333;
+            transform: scale(1.05);
+        }
+
+        .loading {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #667eea;
+            border-radius: 50%;
+            animation: bounce 1.4s infinite;
+        }
+
+        .loading:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .loading:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes bounce {
+            0%, 80%, 100% {
+                opacity: 0.3;
+                transform: scale(1);
+            }
+            40% {
+                opacity: 1;
+                transform: scale(1.2);
+            }
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #4caf50;
+            border-radius: 50%;
+            margin-right: 5px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .modal-content h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 22px;
+        }
+
+        .modal-content p {
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .modal-buttons button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .modal-buttons .confirm-btn {
+            background: #667eea;
+            color: white;
+        }
+
+        .modal-buttons .confirm-btn:hover {
+            background: #764ba2;
+        }
+
+        .modal-buttons .cancel-btn {
+            background: #e0e0e0;
+            color: #666;
+        }
+
+        .modal-buttons .cancel-btn:hover {
+            background: #d0d0d0;
+        }
+
+        .messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .messages::-webkit-scrollbar-track {
+            background: #f8f9fa;
+        }
+
+        .messages::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 3px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+                max-height: 100vh;
+            }
+
+            .sidebar {
+                width: 100%;
+                max-height: 150px;
+                border-right: none;
+                border-bottom: 1px solid #e0e0e0;
+                display: flex;
+                gap: 10px;
+                overflow-x: auto;
+                padding: 15px;
+            }
+
+            .sidebar h3 {
+                display: none;
+            }
+
+            .divider {
+                display: none;
+            }
+
+            .quick-actions {
+                display: none;
+            }
+
+            .service-button {
+                min-width: 150px;
+                margin-bottom: 0;
+            }
+
+            .message {
+                max-width: 85%;
+            }
+
+            .modal-content {
+                width: 95%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <h3>🏥 Services</h3>
+            <button class="service-button active" onclick="setService('general')">General Inquiry</button>
+            <button class="service-button" onclick="setService('heart')">❤️ Heart Issues</button>
+            <button class="service-button" onclick="setService('orthopedic')">🦴 Orthopedic</button>
+            <button class="service-button" onclick="setService('respiratory')">🫁 Respiratory</button>
+            <button class="service-button" onclick="setService('dental')">🦷 Dental</button>
+            <button class="service-button" onclick="setService('neurology')">🧠 Neurology</button>
+
+            <div class="divider"></div>
+
+            <div class="quick-actions">
+                <p>⚡ Quick Actions</p>
+                <button class="action-button" onclick="quickMessage('I need an appointment')">Book Appointment</button>
+                <button class="action-button" onclick="quickMessage('What services do you offer?')">Our Services</button>
+                <button class="action-button" onclick="openCallModal()">📞 Call Agent</button>
+            </div>
+        </div>
+
+        <div class="chat-container">
+            <div class="chat-header">
+                <h2>💬 Chat with AI Medical Assistant</h2>
+                <p><span class="status-indicator"></span> Always available to help</p>
+            </div>
+
+            <div class="messages" id="messagesContainer">
+                <div class="message-group">
+                    <div class="message-avatar ai-avatar">🤖</div>
+                    <div class="message ai">
+                        <strong>Welcome to our clinic!</strong><br><br>
+                        Hello! I'm your AI assistant. I'm here to help you with:<br>
+                        • Information about our services<br>
+                        • Answering your health questions<br>
+                        • Booking appointments<br>
+                        • Connecting you with our team<br><br>
+                        What brings you in today? Tell me about your concern or ask any questions!
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-area">
+                <div class="input-wrapper">
+                    <input 
+                        type="text" 
+                        id="messageInput" 
+                        placeholder="Tell me about your concern or ask a question..."
+                        onkeypress="handleKeyPress(event)"
+                    >
+                </div>
+                <button class="send-btn" id="sendBtn" onclick="sendMessage()">Send</button>
+                <button class="call-agent-btn" onclick="openCallModal()">📞 Call Agent</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Call Agent Modal -->
+    <div id="callModal" class="modal">
+        <div class="modal-content">
+            <h2>📞 Request Call from Agent</h2>
+            <p>Our agent will call you shortly to assist with your appointment and answer any questions.</p>
+            
+            <form onsubmit="submitCallRequest(event)">
+                <div class="form-group">
+                    <label>Your Name *</label>
+                    <input type="text" id="callerName" required placeholder="Enter your full name">
+                </div>
+
+                <div class="form-group">
+                    <label>Phone Number *</label>
+                    <input type="tel" id="callerPhone" required placeholder="Enter your phone number">
+                </div>
+
+                <div class="form-group">
+                    <label>Service Type</label>
+                    <select id="serviceType">
+                        <option value="general">General Inquiry</option>
+                        <option value="heart">Heart Issues</option>
+                        <option value="orthopedic">Orthopedic</option>
+                        <option value="respiratory">Respiratory</option>
+                        <option value="dental">Dental</option>
+                        <option value="neurology">Neurology</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Preferred Time</label>
+                    <input type="time" id="preferredTime">
+                </div>
+
+                <div class="form-group">
+                    <label>Brief Description</label>
+                    <input type="text" id="briefDescription" placeholder="What would you like to discuss?">
+                </div>
+
+                <div class="modal-buttons">
+                    <button type="submit" class="confirm-btn">Request Call</button>
+                    <button type="button" class="cancel-btn" onclick="closeCallModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://127.0.0.1:8000/api';
+        let currentService = 'general';
+        let messagesHistory = [];
+
+        function setService(service) {
+            currentService = service;
+            document.querySelectorAll('.service-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            const serviceNames = {
+                general: 'General Medical Inquiry',
+                heart: 'Heart Issues Specialist',
+                orthopedic: 'Orthopedic Consultation',
+                respiratory: 'Respiratory Specialist',
+                dental: 'Dental Care',
+                neurology: 'Neurology Specialist'
+            };
+
+            addMessage('ai', `I'm switching to ${serviceNames[service]} mode. How can I help you with your ${service === 'general' ? 'health concern' : serviceNames[service].toLowerCase()}?`);
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+
+            if (!message) return;
+
+            addMessage('user', message);
+            input.value = '';
+            document.getElementById('sendBtn').disabled = true;
+
+            const loadingDiv = document.createElement('div');
+            loadingDiv.className = 'message-group';
+            loadingDiv.innerHTML = `
+                <div class="message-avatar ai-avatar">🤖</div>
+                <div style="display: flex; gap: 4px;">
+                    <div class="loading"></div>
+                    <div class="loading"></div>
+                    <div class="loading"></div>
+                </div>
+            `;
+            document.getElementById('messagesContainer').appendChild(loadingDiv);
+            scrollToBottom();
+
+            try {
+                const response = await fetch(`${API_BASE}/health`, {
+                    method: 'GET',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                if (!response.ok) throw new Error('API not available');
+
+                let aiResponse = generateAIResponse(message);
+                loadingDiv.remove();
+                addMessage('ai', aiResponse);
+
+                if (message.toLowerCase().includes('appointment') || message.toLowerCase().includes('book')) {
+                    setTimeout(() => {
+                        addMessage('ai', `📅 <strong>Let me help you book an appointment!</strong><br>
+                            Which service would you like to book with?<br>
+                            You can also click the <strong>"📞 Call Agent"</strong> button to speak with our team directly for immediate booking.`);
+                    }, 1000);
+                }
+
+                if (isEmergency(message)) {
+                    addEmergencyAlert();
+                }
+
+            } catch (error) {
+                loadingDiv.remove();
+                addMessage('ai', '⚠️ Connection issue. Please try again or click "📞 Call Agent" to reach our team directly.');
+            }
+
+            document.getElementById('sendBtn').disabled = false;
+        }
+
+        function generateAIResponse(message) {
+            const msg = message.toLowerCase();
+
+            if (msg.includes('appointment') || msg.includes('book')) {
+                return `✅ <strong>I'd be happy to help you book an appointment!</strong><br><br>
+                    For ${currentService === 'general' ? 'a consultation' : 'your ' + currentService + ' appointment'}, we have availability:<br>
+                    • <strong>Today:</strong> 2:00 PM, 4:30 PM<br>
+                    • <strong>Tomorrow:</strong> 10:00 AM, 1:00 PM, 3:30 PM<br>
+                    • <strong>Next week:</strong> Multiple time slots available<br><br>
+                    Would you like to proceed with any of these times? Or click "📞 Call Agent" to book directly!`;
+            }
+
+            if (msg.includes('services') || msg.includes('offer')) {
+                return `🏥 <strong>Our Services:</strong><br>
+                    • ❤️ <strong>Cardiology:</strong> Heart and cardiovascular care<br>
+                    • 🦴 <strong>Orthopedics:</strong> Bones and joint care<br>
+                    • 🫁 <strong>Respiratory:</strong> Lung and breathing health<br>
+                    • 🦷 <strong>Dental:</strong> Comprehensive dental care<br>
+                    • 🧠 <strong>Neurology:</strong> Brain and nervous system<br>
+                    • 👨‍⚕️ <strong>General Medicine:</strong> Primary care and health checks<br><br>
+                    Which service interests you?`;
+            }
+
+            if (msg.includes('heart') || msg.includes('chest')) {
+                return `❤️ <strong>Heart & Cardiovascular Concerns</strong><br><br>
+                    I understand this is important. For heart-related concerns, we recommend:<br>
+                    ✓ Initial consultation with our cardiologist<br>
+                    ✓ ECG screening if needed<br>
+                    ✓ Risk assessment<br><br>
+                    <strong>When did you experience these symptoms?</strong><br>
+                    For severe chest pain, shortness of breath, or other emergencies, please call 911 or go to the nearest ER immediately.`;
+            }
+
+            if (msg.includes('pain')) {
+                return `💊 <strong>Pain Management</strong><br><br>
+                    I'm sorry you're experiencing pain. To better help you:<br>
+                    • Where is the pain located?<br>
+                    • When did it start?<br>
+                    • On a scale of 1-10, how severe is it?<br><br>
+                    Our specialists can evaluate this during your appointment. Would you like to schedule a consultation?`;
+            }
+
+            if (msg.includes('cost') || msg.includes('price') || msg.includes('fee')) {
+                return `💰 <strong>Pricing & Insurance</strong><br><br>
+                    Our consultation fees vary by service:<br>
+                    • General consultation: $100-150<br>
+                    • Specialist consultation: $150-250<br><br>
+                    We accept most insurance plans. Contact our billing team for specific details. Would you like to speak with our agent about insurance?`;
+            }
+
+            return `👂 <strong>I'm listening...</strong><br><br>
+                Thank you for sharing. Based on what you've told me, I recommend:<br>
+                1. Schedule a consultation with our team<br>
+                2. Bring any relevant medical records<br>
+                3. Prepare a list of current medications<br><br>
+                Would you like to <strong>book an appointment</strong> or <strong>speak with an agent</strong> right now?`;
+        }
+
+        function isEmergency(message) {
+            const emergencyKeywords = ['emergency', 'severe pain', 'chest pain', 'difficulty breathing', 'heart attack', 'stroke', 'bleeding'];
+            return emergencyKeywords.some(keyword => message.toLowerCase().includes(keyword));
+        }
+
+        function addEmergencyAlert() {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = 'message-group';
+            alertDiv.innerHTML = `
+                <div class="emergency-alert">
+                    <strong>⚠️ IMPORTANT:</strong> If you're experiencing a medical emergency, please call 911 immediately or visit your nearest emergency room.
+                </div>
+            `;
+            document.getElementById('messagesContainer').appendChild(alertDiv);
+            scrollToBottom();
+        }
+
+        function addMessage(sender, text) {
+            const container = document.getElementById('messagesContainer');
+            const messageGroup = document.createElement('div');
+            messageGroup.className = `message-group ${sender}`;
+
+            if (sender === 'ai') {
+                messageGroup.innerHTML = `
+                    <div class="message-avatar ai-avatar">🤖</div>
+                    <div class="message ai">${text}</div>
+                `;
+            } else {
+                messageGroup.innerHTML = `
+                    <div class="message user">${text}</div>
+                    <div class="message-avatar user-avatar">👤</div>
+                `;
+            }
+
+            container.appendChild(messageGroup);
+            scrollToBottom();
+        }
+
+        function scrollToBottom() {
+            const container = document.getElementById('messagesContainer');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        }
+
+        function quickMessage(text) {
+            document.getElementById('messageInput').value = text;
+            sendMessage();
+        }
+
+        function openCallModal() {
+            document.getElementById('callModal').classList.add('show');
+        }
+
+        function closeCallModal() {
+            document.getElementById('callModal').classList.remove('show');
+        }
+
+        function submitCallRequest(event) {
+            event.preventDefault();
+
+            const name = document.getElementById('callerName').value;
+            const phone = document.getElementById('callerPhone').value;
+            const service = document.getElementById('serviceType').value;
+            const time = document.getElementById('preferredTime').value;
+
+            addMessage('ai', `✅ <strong>Call Request Received!</strong><br><br>
+                Thank you, <strong>${name}</strong>!<br>
+                We'll call you at <strong>${phone}</strong> soon to assist with your ${service === 'general' ? 'inquiry' : service + ' appointment'}.<br><br>
+                📞 Expected callback time: Within the next 30 minutes<br>
+                🕐 Your preferred time: ${time || 'As soon as available'}<br><br>
+                An agent will help you complete your booking and answer any questions!`);
+
+            closeCallModal();
+            document.getElementById('callModal').querySelector('form').reset();
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('callModal');
+            if (event.target === modal) {
+                closeCallModal();
+            }
+        }
+    </script>
+</body>
+</html>
